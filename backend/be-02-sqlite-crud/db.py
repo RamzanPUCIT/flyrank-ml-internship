@@ -70,3 +70,22 @@ def create_task(title: str, done: bool = False) -> dict:
         )
         new_id = cur.lastrowid
     return get_task(new_id)
+
+
+def update_task(task_id: int, title: str, done: bool | None) -> dict | None:
+    current = get_task(task_id)
+    if current is None:
+        return None
+    new_done = current["done"] if done is None else done
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE tasks SET title = ?, done = ? WHERE id = ?",
+            (title, new_done, task_id),
+        )
+    return get_task(task_id)
+
+
+def delete_task(task_id: int) -> bool:
+    with get_connection() as conn:
+        cur = conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    return cur.rowcount > 0

@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -20,6 +20,11 @@ app = FastAPI(title="Task API", version="2.0", lifespan=lifespan)
 class TaskIn(BaseModel):
     title: str | None = None
     done: bool = False
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = None
+    done: bool | None = None  # left out = keep the current value
 
 
 @app.exception_handler(RequestValidationError)
@@ -62,3 +67,18 @@ def create_task(body: TaskIn):
     if body.title is None or not body.title.strip():
         return bad_request("title is required and must not be empty")
     return db.create_task(body.title.strip(), body.done)
+
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, body: TaskUpdate):
+    if body.title is None or not body.title.strip():
+        return bad_request("title is required and must not be empty")
+    task = db.update_task(task_id, body.title.strip(), body.done)
+    return task if task else not_found()
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int):
+    if not db.delete_task(task_id):
+        return not_found()
+    return Response(status_code=204)
