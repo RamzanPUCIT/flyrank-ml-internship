@@ -1,0 +1,45 @@
+"""SQLite storage layer for the Task API.
+
+The API layer (main.py) never touches SQL directly: it calls the functions
+in this module. Swapping SQLite for Postgres later means rewriting this file
+only.
+"""
+
+import os
+import sqlite3
+from pathlib import Path
+
+# tasks.db lives next to this file unless TASKS_DB points somewhere else
+# (the tests use a temporary file so they never touch your real data).
+DB_PATH = Path(os.environ.get("TASKS_DB", Path(__file__).parent / "tasks.db"))
+
+SEED_TASKS = [
+    ("Buy milk", False),
+    ("Read the SQLite docs", False),
+    ("Push assignment 2 to GitHub", True),
+]
+
+
+def get_connection() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row  # rows behave like dicts
+    return conn
+
+
+def init_db() -> None:
+    """Create the table if it is missing and seed it only on the first run."""
+    with get_connection() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS tasks (
+                id    INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT    NOT NULL,
+                done  BOOLEAN NOT NULL DEFAULT 0
+            )
+            """
+        )
+        (count,) = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()
+        if count == 0:
+            conn.executemany(
+                "INSERT INTO tasks (title, done) VALUES (?, ?)", SEED_TASKS
+            )

@@ -1,0 +1,3 @@
+# the database is created on first run — never commit it
+*.db
+*.db-journal
