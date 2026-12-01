@@ -1,0 +1,61 @@
+name: backend-a3-persistence
+
+# Proves the A3 requirement on real Docker: start the stack with one command,
+# create a row, restart app + database, and check the row is still there.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/be-03-docker-postgres/**"
+      - "!backend/be-03-docker-postgres/README.md"
+      - ".github/workflows/backend-a3-compose.yml"
+  workflow_dispatch:
+
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/be-03-docker-postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env from the committed example
+        run: cp .env.example .env
+
+      - name: docker compose up (whole stack, one command)
+        run: docker compose up -d --build --wait && docker compose ps
+
+      - name: Create a task
+        run: |
+          curl -s -i -X POST localhost:8000/tasks \
+            -H "Content-Type: application/json" \
+            -d '{"title":"I must survive restarts"}'
+          curl -s localhost:8000/tasks
+
+      - name: Restart app and database containers
+        run: docker compose restart && docker compose up -d --wait && docker compose ps
+
+      - name: Task still there after restart
+        run: |
+          curl -s localhost:8000/tasks | tee after_restart.json
+          grep -q "I must survive restarts" after_restart.json
+          echo "PASS: row survived app + db restart"
+
+      - name: Remove containers (keep the volume), start again
+        run: docker compose down && docker compose up -d --wait && docker volume ls
+
+      - name: Task still there after containers were recreated
+        run: |
+          curl -s localhost:8000/tasks | tee after_recreate.json
+          grep -q "I must survive restarts" after_recreate.json
+          echo "PASS: row survived docker compose down + up (volume kept)"
+
+      - name: Run the API tests against the compose database
+        run: |
+          pip install -q -r requirements.txt
+          TEST_DATABASE_URL=postgresql://tasks:change-me@localhost:5432/tasks pytest -q
+
+      - name: Clean up
+        if: always()
+        run: docker compose down -v
