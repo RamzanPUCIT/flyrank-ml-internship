@@ -61,3 +61,12 @@ def get_task(task_id: int) -> dict | None:
             "SELECT id, title, done FROM tasks WHERE id = ?", (task_id,)
         ).fetchone()
     return _row_to_task(row) if row else None
+
+
+def create_task(title: str, done: bool = False) -> dict:
+    with get_connection() as conn:
+        cur = conn.execute(
+            "INSERT INTO tasks (title, done) VALUES (?, ?)", (title, done)
+        )
+        new_id = cur.lastrowid
+    return get_task(new_id)
