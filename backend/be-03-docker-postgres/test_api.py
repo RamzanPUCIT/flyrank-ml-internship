@@ -1,19 +1,29 @@
-"""End-to-end checks for every requirement of the assignment.
+"""End-to-end checks, now against Postgres.
 
-Run with:  pytest -q
-Each test gets its own temporary database file.
+Run with a Postgres you can throw away, for example the compose database:
+    TEST_DATABASE_URL=postgresql://tasks:change-me@localhost:5432/tasks pytest -q
+Every test starts from an empty tasks table. Do not point this at real data.
 """
 
+import os
+
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 import db
 import main
 
+TEST_URL = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql://tasks:tasks@localhost:5432/tasks"
+)
+
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "tasks.db")
+def client(monkeypatch):
+    monkeypatch.setattr(db, "DATABASE_URL", TEST_URL)
+    with psycopg.connect(TEST_URL) as conn:
+        conn.execute("DROP TABLE IF EXISTS tasks")
     with TestClient(main.app) as c:  # "with" runs the startup code
         yield c
 
