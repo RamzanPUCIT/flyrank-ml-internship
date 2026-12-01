@@ -43,3 +43,21 @@ def init_db() -> None:
             conn.executemany(
                 "INSERT INTO tasks (title, done) VALUES (?, ?)", SEED_TASKS
             )
+
+
+def _row_to_task(row: sqlite3.Row) -> dict:
+    return {"id": row["id"], "title": row["title"], "done": bool(row["done"])}
+
+
+def list_tasks() -> list[dict]:
+    with get_connection() as conn:
+        rows = conn.execute("SELECT id, title, done FROM tasks ORDER BY id").fetchall()
+    return [_row_to_task(r) for r in rows]
+
+
+def get_task(task_id: int) -> dict | None:
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, title, done FROM tasks WHERE id = ?", (task_id,)
+        ).fetchone()
+    return _row_to_task(row) if row else None

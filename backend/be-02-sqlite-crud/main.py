@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 import db
 
@@ -22,3 +23,18 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+def not_found() -> JSONResponse:
+    return JSONResponse(status_code=404, content={"error": "Task not found"})
+
+
+@app.get("/tasks")
+def list_tasks():
+    return db.list_tasks()
+
+
+@app.get("/tasks/{task_id}")
+def get_task(task_id: int):
+    task = db.get_task(task_id)
+    return task if task else not_found()
