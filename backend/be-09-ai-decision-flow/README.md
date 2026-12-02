@@ -71,7 +71,7 @@ The editor after a run: the path taken is animated, and each node shows its answ
 | "send me pricing for 20 seats and book a demo" | support NO → buying YES → **Sales team** |
 | "Loved your talk… thanks for the slides" | support NO → buying NO → **General inbox** |
 
-The job log prints every step with its answer, latency and the model used. Passing run: see the link in this assignment's submission.
+The job log prints every step with its answer, latency and the model used. Passing run with a real model: [backend-be09-decision-flow](https://github.com/RamzanPUCIT/flyrank-ml-internship/actions/runs/46817146280). Open the step "Run the workflow end to end with the real LLM".
 
 ## Notes and limitations
 
