@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from supabase_auth.errors import AuthError
 from supabase import Client, create_client
@@ -39,7 +40,12 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Auth API", version="1.0", lifespan=lifespan)
+app = FastAPI(
+    title="Auth API",
+    version="1.0",
+    lifespan=lifespan,
+    swagger_ui_parameters={"persistAuthorization": True},  # keep the token after a page reload
+)
 
 
 @app.get("/")
@@ -117,12 +123,17 @@ def public_info():
     return {"message": "Welcome stranger! This info is public."}
 
 
-def bearer_token(request: Request) -> str:
-    """Pull the token out of 'Authorization: Bearer <token>' or answer 401."""
-    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not token.strip():
+# HTTPBearer reads "Authorization: Bearer <token>" and also tells Swagger UI
+# that these routes are locked (the padlock + the "Authorize" button).
+# auto_error=False lets us answer with our own 401 message instead of FastAPI's 403.
+bearer_scheme = HTTPBearer(auto_error=False, description="Paste the access_token from POST /auth/login")
+
+
+def bearer_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> str:
+    """The token from 'Authorization: Bearer <token>', or a 401."""
+    if credentials is None or not credentials.credentials.strip():
         raise ApiError(401, "Access token required")
-    return token.strip()
+    return credentials.credentials.strip()
 
 
 def verify_token(token: str, supabase: Client):
@@ -142,10 +153,11 @@ class CurrentUser:
     token: str
 
 
-def current_user(request: Request, supabase: Client = Depends(get_supabase)) -> CurrentUser:
+def current_user(
+    token: str = Depends(bearer_token), supabase: Client = Depends(get_supabase)
+) -> CurrentUser:
     """Reusable guard (a FastAPI dependency): any route that depends on it
     only runs after the bearer token has been verified with Supabase."""
-    token = bearer_token(request)
     return CurrentUser(user=verify_token(token, supabase), token=token)
 
 
