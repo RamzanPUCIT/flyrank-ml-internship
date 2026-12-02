@@ -4,7 +4,9 @@ from contextlib import asynccontextmanager
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Request
+from dataclasses import dataclass
+
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -134,7 +136,35 @@ def verify_token(token: str, supabase: Client):
     return res.user
 
 
+@dataclass
+class CurrentUser:
+    user: object
+    token: str
+
+
+def current_user(request: Request, supabase: Client = Depends(get_supabase)) -> CurrentUser:
+    """Reusable guard (a FastAPI dependency): any route that depends on it
+    only runs after the bearer token has been verified with Supabase."""
+    token = bearer_token(request)
+    return CurrentUser(user=verify_token(token, supabase), token=token)
+
+
 @app.get("/protected/profile", tags=["protected"])
-def profile(request: Request, supabase: Client = Depends(get_supabase)):
-    user = verify_token(bearer_token(request), supabase)
-    return user_to_dict(user)
+def profile(me: CurrentUser = Depends(current_user)):
+    return user_to_dict(me.user)
+
+
+@app.get("/protected/dashboard", tags=["protected"])
+def dashboard(me: CurrentUser = Depends(current_user)):
+    return {"message": f"Welcome to your dashboard, {me.user.email}!"}
+
+
+@app.post("/auth/logout", status_code=204, tags=["auth"])
+def logout(me: CurrentUser = Depends(current_user), supabase: Client = Depends(get_supabase)):
+    try:
+        # Revokes this user's sessions on Supabase, so the refresh token stops working
+        # and the access token is rejected by get_user from now on.
+        supabase.auth.admin.sign_out(me.token)
+    except AuthError:
+        raise ApiError(401, "Invalid or expired token")
+    return Response(status_code=204)
