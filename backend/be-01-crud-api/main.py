@@ -3,7 +3,7 @@ from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -42,6 +42,11 @@ def clean_title(value) -> Optional[str]:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+class TaskUpdate(BaseModel):
+    title: Optional[str] = None
+    done: Optional[bool] = None
+
+
 @app.get("/")
 def root():
     return {"name": "Task API", "version": "1.0", "endpoints": ["/tasks"]}
@@ -71,3 +76,30 @@ def create_task(body: TaskCreate):
     task = {"id": max((t["id"] for t in tasks), default=0) + 1, "title": title, "done": False}
     tasks.append(task)
     return task
+
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, body: TaskUpdate):
+    task = find(task_id)
+    if not task:
+        return error(404, f"Task {task_id} not found")
+    sent = body.model_dump(exclude_unset=True)
+    if not sent or all(v is None for v in sent.values()):
+        return error(400, "send title and/or done")
+    if "title" in sent:
+        title = clean_title(sent["title"])
+        if not title:
+            return error(400, "title must not be empty")
+        task["title"] = title
+    if sent.get("done") is not None:
+        task["done"] = sent["done"]
+    return task
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int):
+    task = find(task_id)
+    if not task:
+        return error(404, f"Task {task_id} not found")
+    tasks.remove(task)
+    return Response(status_code=204)
