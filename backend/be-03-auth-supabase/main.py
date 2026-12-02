@@ -123,7 +123,18 @@ def bearer_token(request: Request) -> str:
     return token.strip()
 
 
+def verify_token(token: str, supabase: Client):
+    """Ask Supabase whether the token is genuine and still valid."""
+    try:
+        res = supabase.auth.get_user(token)
+    except AuthError:  # expired, tampered with, signed by someone else, logged out
+        raise ApiError(401, "Invalid or expired token")
+    if res is None or res.user is None:
+        raise ApiError(401, "Invalid or expired token")
+    return res.user
+
+
 @app.get("/protected/profile", tags=["protected"])
-def profile(request: Request):
-    bearer_token(request)  # Stage 2: the header is required but not verified yet
-    return {"message": "Token present (not verified yet)"}
+def profile(request: Request, supabase: Client = Depends(get_supabase)):
+    user = verify_token(bearer_token(request), supabase)
+    return user_to_dict(user)
