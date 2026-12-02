@@ -20,6 +20,7 @@ run_case() {
     console.log(`\nINPUT: ${r.input}`);
     for (const s of r.steps) console.log(`  ${s.nodeId.padEnd(11)} → ${s.answer}  (${s.ms} ms, ${s.model})`);
     console.log(`  OUTCOME: ${r.outcomeLabel ?? r.status}  [expected: ${process.argv[2]}]`);
+    if (r.error) console.log(`  ERROR: ${r.error}\n  LOG:\n    ${r.log.join("\n    ")}`);
     if (r.outcomeLabel !== process.argv[2]) { console.log("  FAIL"); process.exit(1); } else console.log("  PASS");
   ' "$run" "$expected"
 }

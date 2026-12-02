@@ -32,6 +32,11 @@ jobs:
       - name: Check the LLM key is configured
         run: test -n "$OPENAI_API_KEY" || (echo "Add the GROQ_API_KEY repository secret" && exit 1)
 
+      - name: LLM provider answers (key works, list models)
+        run: |
+          curl -s -o models.json -w "models endpoint: HTTP %{http_code}\n" "$OPENAI_BASE_URL/models" -H "Authorization: Bearer $OPENAI_API_KEY"
+          node -e 'const d=require("./models.json"); console.log((d.data||[]).map(m=>m.id).sort().join("\n") || JSON.stringify(d).slice(0,300))'
+
       - run: npm ci
       - name: Unit tests
         run: npm test
