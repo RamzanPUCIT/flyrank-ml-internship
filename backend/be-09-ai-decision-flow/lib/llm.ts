@@ -11,13 +11,13 @@ let cachedModel: string | null = null;
 async function pickModel(client: OpenAI): Promise<string> {
   if (process.env.LLM_MODEL) return process.env.LLM_MODEL;
   if (cachedModel) return cachedModel;
-  // Model names change over time, so ask the provider what it serves today.
-  const ids = (await client.models.list()).data.map((m) => m.id);
-  cachedModel =
-    ids.find((id) => /llama-3\.3-70b/.test(id)) ??
-    ids.find((id) => /llama/.test(id) && !/guard|vision|whisper/.test(id)) ??
-    ids.find((id) => /gpt-4o-mini/.test(id)) ??
-    ids[0];
+  // Model names change over time, so ask the provider what it serves today and
+  // skip non-chat models (safety classifiers, speech) that reject chat requests.
+  const NOT_CHAT = /guard|whisper|orpheus|tts|embed|moderation/i;
+  const ids = (await client.models.list()).data.map((m) => m.id).filter((id) => !NOT_CHAT.test(id));
+  const prefer = [/gpt-oss-20b/, /gpt-oss-120b/, /gpt-4o-mini/, /llama-3\.3-70b/, /qwen/, /llama/];
+  cachedModel = prefer.map((re) => ids.find((id) => re.test(id))).find(Boolean) ?? ids[0];
+  if (!cachedModel) throw new Error("The provider lists no chat model");
   return cachedModel;
 }
 
@@ -44,10 +44,14 @@ export async function askYesNo(question: string, input: string): Promise<Decisio
     baseURL: process.env.OPENAI_BASE_URL || undefined,
   });
   const model = await pickModel(client);
+  // Reasoning models (gpt-oss) spend tokens thinking before the one-word answer,
+  // so leave room and keep the reasoning short.
+  const reasoning = /gpt-oss|o\d/.test(model) ? { reasoning_effort: "low" as const } : {};
   const res = await client.chat.completions.create({
     model,
     temperature: 0,
-    max_tokens: 3,
+    max_tokens: 512,
+    ...reasoning,
     messages: [
       { role: "system", content: SYSTEM },
       { role: "user", content: `Question: ${question}\n\nInput:\n${input}` },
