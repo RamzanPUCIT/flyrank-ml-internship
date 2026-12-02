@@ -6,7 +6,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(
+    title="Task API",
+    version="1.0",
+    description="A small to-do API: create, read, update and delete tasks. Data lives in memory only.",
+)
 
 
 # In-memory "database": gone when the server stops (see README, "The mortality experiment").
@@ -16,6 +20,8 @@ SEED = [
     {"id": 3, "title": "Push to GitHub", "done": False},
 ]
 tasks = [dict(t) for t in SEED]
+
+ERR = {"content": {"application/json": {"example": {"error": "Task 99 not found"}}}}
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -47,29 +53,34 @@ class TaskUpdate(BaseModel):
     done: Optional[bool] = None
 
 
-@app.get("/")
+@app.get("/", summary="Describe the API")
 def root():
+    """Front door: what this API is and where its endpoints live."""
     return {"name": "Task API", "version": "1.0", "endpoints": ["/tasks"]}
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check")
 def health():
+    """Returns ok while the server is alive."""
     return {"status": "ok"}
 
 
-@app.get("/tasks")
+@app.get("/tasks", summary="List all tasks")
 def list_tasks():
+    """All tasks."""
     return tasks
 
 
-@app.get("/tasks/{task_id}")
+@app.get("/tasks/{task_id}", summary="Get one task", responses={404: ERR})
 def get_task(task_id: int):
+    """One task by id, or 404 if no task has that id."""
     task = find(task_id)
     return task if task else error(404, f"Task {task_id} not found")
 
 
-@app.post("/tasks", status_code=201)
+@app.post("/tasks", status_code=201, summary="Create a task", responses={400: ERR})
 def create_task(body: TaskCreate):
+    """Adds a task with the next free id and done = false. Missing or empty title → 400."""
     title = clean_title(body.title)
     if not title:
         return error(400, "title is required and must not be empty")
@@ -78,8 +89,9 @@ def create_task(body: TaskCreate):
     return task
 
 
-@app.put("/tasks/{task_id}")
+@app.put("/tasks/{task_id}", summary="Update a task", responses={400: ERR, 404: ERR})
 def update_task(task_id: int, body: TaskUpdate):
+    """Replaces title and/or done. Unknown id → 404, empty or invalid body → 400."""
     task = find(task_id)
     if not task:
         return error(404, f"Task {task_id} not found")
@@ -96,8 +108,9 @@ def update_task(task_id: int, body: TaskUpdate):
     return task
 
 
-@app.delete("/tasks/{task_id}", status_code=204)
+@app.delete("/tasks/{task_id}", status_code=204, summary="Delete a task", responses={404: ERR})
 def delete_task(task_id: int):
+    """Removes the task and returns 204 with an empty body. Unknown id → 404."""
     task = find(task_id)
     if not task:
         return error(404, f"Task {task_id} not found")
