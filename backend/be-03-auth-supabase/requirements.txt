@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn>=0.29
+supabase>=2.10
+python-dotenv>=1.0
+httpx>=0.27
+swagger-ui-bundle>=1.1  # serves Swagger UI files locally (no CDN needed)
+# for the tests only
+pytest>=8
