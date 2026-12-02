@@ -2,7 +2,9 @@
 from typing import Optional
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -24,6 +26,22 @@ def find(task_id: int) -> Optional[dict]:
     return next((t for t in tasks if t["id"] == task_id), None)
 
 
+class TaskCreate(BaseModel):
+    title: Optional[str] = None
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_request(_, exc: RequestValidationError):
+    # Malformed JSON, wrong types or a non-numeric id are the client's fault: 400, not FastAPI's default 422.
+    first = exc.errors()[0]
+    where = ".".join(str(p) for p in first.get("loc", []) if p != "body") or "body"
+    return error(400, f"Invalid {where}: {first.get('msg', 'bad input')}")
+
+
+def clean_title(value) -> Optional[str]:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 @app.get("/")
 def root():
     return {"name": "Task API", "version": "1.0", "endpoints": ["/tasks"]}
@@ -43,3 +61,13 @@ def list_tasks():
 def get_task(task_id: int):
     task = find(task_id)
     return task if task else error(404, f"Task {task_id} not found")
+
+
+@app.post("/tasks", status_code=201)
+def create_task(body: TaskCreate):
+    title = clean_title(body.title)
+    if not title:
+        return error(400, "title is required and must not be empty")
+    task = {"id": max((t["id"] for t in tasks), default=0) + 1, "title": title, "done": False}
+    tasks.append(task)
+    return task
