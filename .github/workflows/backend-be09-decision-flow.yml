@@ -1,0 +1,54 @@
+name: backend-be09-decision-flow
+
+# Builds the app, starts it with the Inngest dev server, and runs the example
+# workflow on four inputs with a real LLM (Groq, OpenAI-compatible API).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/be-09-ai-decision-flow/**"
+      - "!backend/be-09-ai-decision-flow/README.md"
+      - ".github/workflows/backend-be09-decision-flow.yml"
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/be-09-ai-decision-flow
+    env:
+      OPENAI_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENAI_BASE_URL: https://api.groq.com/openai/v1
+      INNGEST_DEV: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/be-09-ai-decision-flow/package-lock.json
+
+      - name: Check the LLM key is configured
+        run: test -n "$OPENAI_API_KEY" || (echo "Add the GROQ_API_KEY repository secret" && exit 1)
+
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Build (type-check + production build)
+        run: npm run build
+
+      - name: Start the app and the Inngest dev server
+        run: |
+          nohup npm run start > next.log 2>&1 &
+          for i in $(seq 1 30); do curl -s localhost:3000 > /dev/null && break; sleep 1; done
+          nohup npx inngest-cli dev -u http://localhost:3000/api/inngest --no-discovery > inngest.log 2>&1 &
+          for i in $(seq 1 60); do curl -s localhost:8288 > /dev/null && break; sleep 1; done
+          sleep 5
+
+      - name: Run the workflow end to end with the real LLM
+        run: bash scripts/e2e.sh
+
+      - name: Server logs
+        if: always()
+        run: tail -n 40 next.log inngest.log || true
