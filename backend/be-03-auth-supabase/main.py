@@ -4,7 +4,11 @@ from contextlib import asynccontextmanager
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from supabase_auth.errors import AuthError
 from supabase import Client, create_client
 
 load_dotenv()
@@ -39,3 +43,68 @@ app = FastAPI(title="Auth API", version="1.0", lifespan=lifespan)
 @app.get("/")
 def root():
     return {"name": "Auth API", "version": "1.0"}
+
+
+class ApiError(Exception):
+    """Raise anywhere to answer with {"error": message} and a status code."""
+
+    def __init__(self, status_code: int, message: str):
+        self.status_code = status_code
+        self.message = message
+
+
+@app.exception_handler(ApiError)
+async def api_error(request: Request, exc: ApiError):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.message})
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_body(request: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=400, content={"error": "Invalid request body"})
+
+
+class Credentials(BaseModel):
+    email: str | None = None
+    password: str | None = None
+
+    def require_both(self) -> None:
+        if not (self.email or "").strip() or not self.password:
+            raise ApiError(400, "email and password are required")
+
+
+def user_to_dict(user) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+        "last_sign_in_at": user.last_sign_in_at.isoformat() if user.last_sign_in_at else None,
+    }
+
+
+@app.post("/auth/signup", status_code=201, tags=["auth"])
+def signup(body: Credentials, supabase: Client = Depends(get_supabase)):
+    body.require_both()
+    try:
+        res = supabase.auth.sign_up({"email": body.email.strip(), "password": body.password})
+    except AuthError as exc:  # e.g. weak password, email already registered
+        raise ApiError(400, exc.message)
+    return {"user": user_to_dict(res.user)}
+
+
+@app.post("/auth/login", tags=["auth"])
+def login(body: Credentials, supabase: Client = Depends(get_supabase)):
+    body.require_both()
+    try:
+        res = supabase.auth.sign_in_with_password(
+            {"email": body.email.strip(), "password": body.password}
+        )
+    except AuthError:
+        raise ApiError(401, "Invalid login credentials")
+    s = res.session
+    return {
+        "access_token": s.access_token,
+        "refresh_token": s.refresh_token,
+        "token_type": "bearer",
+        "expires_in": s.expires_in,
+        "user": user_to_dict(res.user),
+    }
