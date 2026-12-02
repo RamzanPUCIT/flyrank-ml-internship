@@ -95,4 +95,3 @@ The full Stage 4 session — five SQL queries run by hand and the API reflecting
 - [x] Unknown ids return 404, invalid requests return 400
 - [x] README with database screenshot
 
-

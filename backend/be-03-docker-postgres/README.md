@@ -81,4 +81,3 @@ The tests drop and recreate the `tasks` table, so point them only at a database 
 - [x] A Postgres repository replaced the SQLite one, and the service and routes are unchanged (`main.py` identical to A2)
 - [x] Persistence proven across an app + container restart (CI run linked above)
 
-

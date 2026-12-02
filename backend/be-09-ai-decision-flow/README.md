@@ -78,4 +78,3 @@ The job log prints every step with its answer, latency and the model used. Passi
 - Run state is kept in memory in the Next.js process. That is fine for the local `next dev` + Inngest dev server setup. A deployed version would store runs in a database such as Postgres from A3.
 - The model is chosen from the provider's `/models` list (on Groq today that is `openai/gpt-oss-20b`; safety classifiers and speech models are skipped) unless `LLM_MODEL` is set, because hard-coded model names go stale.
 
-

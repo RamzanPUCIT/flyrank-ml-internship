@@ -121,4 +121,4 @@ Paper:
 
 The template's changes from V5 came out of the comparison: "no non-numeric items" and "stated baseline or base rate, not just competing methods" fix ChatGPT's two failure points, and Step 3 now explicitly asks for numbers that appear with two values.
 
-*Prepared with AI assistance (Claude), which the program allows. Claude's outputs for V0–V5 were produced in one working session rather than in six separate fresh chats, so later versions may carry some context from earlier ones. The ChatGPT output comes from a fresh chat that got only the final prompt.*
+*Method note: Claude's outputs for V0–V5 were produced in one working session rather than in six separate fresh chats, so later versions may carry some context from earlier ones. The ChatGPT output comes from a fresh chat that got only the final prompt.*
