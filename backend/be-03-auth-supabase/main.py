@@ -108,3 +108,22 @@ def login(body: Credentials, supabase: Client = Depends(get_supabase)):
         "expires_in": s.expires_in,
         "user": user_to_dict(res.user),
     }
+
+
+@app.get("/public/info", tags=["public"])
+def public_info():
+    return {"message": "Welcome stranger! This info is public."}
+
+
+def bearer_token(request: Request) -> str:
+    """Pull the token out of 'Authorization: Bearer <token>' or answer 401."""
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        raise ApiError(401, "Access token required")
+    return token.strip()
+
+
+@app.get("/protected/profile", tags=["protected"])
+def profile(request: Request):
+    bearer_token(request)  # Stage 2: the header is required but not verified yet
+    return {"message": "Token present (not verified yet)"}
