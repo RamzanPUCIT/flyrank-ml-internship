@@ -1,7 +1,7 @@
 """Task API — FlyRank Backend AI Engineering, BE-01: an in-memory CRUD API (FastAPI)."""
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
@@ -65,10 +65,19 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/tasks", summary="List all tasks")
-def list_tasks():
-    """All tasks."""
-    return tasks
+@app.get("/tasks", summary="List tasks")
+def list_tasks(
+    done: Optional[bool] = Query(None, description="Only finished (true) or open (false) tasks"),
+    search: Optional[str] = Query(None, description="Only tasks whose title contains this text"),
+    limit: Optional[int] = Query(None, ge=1, description="Page size"),
+    offset: int = Query(0, ge=0, description="How many tasks to skip"),
+):
+    """All tasks, optionally filtered, searched and paginated."""
+    result = [t for t in tasks if done is None or t["done"] == done]
+    if search:
+        result = [t for t in result if search.lower() in t["title"].lower()]
+    end = offset + limit if limit else None
+    return result[offset:end]
 
 
 @app.get("/tasks/{task_id}", summary="Get one task", responses={404: ERR})
@@ -116,3 +125,17 @@ def delete_task(task_id: int):
         return error(404, f"Task {task_id} not found")
     tasks.remove(task)
     return Response(status_code=204)
+
+
+@app.get("/stats", summary="Task counts")
+def stats():
+    """Computed, not stored: how many tasks exist, are done and are open."""
+    done = sum(t["done"] for t in tasks)
+    return {"total": len(tasks), "done": done, "open": len(tasks) - done}
+
+
+@app.post("/reset", summary="Restore the 3 example tasks")
+def reset():
+    """Handy for demos: throws away every change and restores the seed tasks."""
+    tasks[:] = [dict(t) for t in SEED]
+    return tasks

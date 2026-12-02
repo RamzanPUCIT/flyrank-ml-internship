@@ -1,0 +1,28 @@
+name: backend-be01-crud
+
+# Runs the BE-01 Task API test suite (full CRUD, status codes, validation, extras).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/be-01-crud-api/**"
+      - ".github/workflows/backend-be01-crud.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/be-01-crud-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt httpx pytest
+      - run: pytest -q
+      - name: Server starts with the documented command
+        run: |
+          uvicorn main:app --port 8000 & sleep 3
+          curl -fsS localhost:8000/health
