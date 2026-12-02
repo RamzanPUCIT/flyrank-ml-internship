@@ -1,0 +1,69 @@
+name: backend-be03-auth
+
+# Runs the Auth API against a real Supabase Auth server (started locally on
+# the runner with the Supabase CLI) and checks every curl checkpoint.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/be-03-auth-supabase/**"
+      - "!backend/be-03-auth-supabase/README.md"
+      - ".github/workflows/backend-be03-auth.yml"
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/be-03-auth-supabase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase (Auth + API gateway only)
+        run: |
+          supabase init
+          supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY|PUBLISHABLE_KEY)=' > supabase.env
+
+      - name: Write .env from the local project (keys never leave the runner)
+        run: |
+          set -a; . ./supabase.env; set +a
+          echo "SUPABASE_URL=$API_URL" > .env
+          echo "SUPABASE_KEY=${ANON_KEY:-$PUBLISHABLE_KEY}" >> .env
+          echo "PORT=8000" >> .env
+
+      - name: Unit tests (fake Supabase)
+        run: |
+          pip install -q -r requirements.txt
+          pytest -q
+
+      - name: Start the API (one command)
+        run: |
+          nohup uvicorn main:app --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s localhost:8000/ > /dev/null && break; sleep 1; done
+          cat server.log
+          grep -q "Server running and connected to Supabase" server.log
+
+      - name: Assignment checkpoints against real Supabase Auth
+        run: bash e2e.sh
+
+      - name: Swagger lists the bearer security scheme
+        run: |
+          curl -s localhost:8000/openapi.json | python3 -c "
+          import json, sys
+          spec = json.load(sys.stdin)
+          assert spec['components']['securitySchemes']['HTTPBearer']['scheme'] == 'bearer'
+          for path in ['/protected/profile', '/protected/dashboard']:
+              assert spec['paths'][path]['get']['security'] == [{'HTTPBearer': []}]
+          print('PASS  /docs shows the Authorize button and locks the protected routes')"
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop --no-backup || true
