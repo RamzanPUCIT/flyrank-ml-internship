@@ -1,0 +1,20 @@
+{"message": "Bhai 2 kg cheeni aur 1 packet tapal chai bhej dein", "label": "order"}
+{"message": "Please send 5 kg atta and 1 litre cooking oil to my house", "label": "order"}
+{"message": "Kal wala doodh kharab nikla, phat gaya tha", "label": "complaint"}
+{"message": "Daal chana ka rate kya hai aaj?", "label": "price_question"}
+{"message": "Mera order kahan hai? 1 ghanta ho gaya", "label": "delivery_status"}
+{"message": "Assalam o alaikum, dukaan kitne baje band hoti hai?", "label": "other"}
+{"message": "Aap ne mujhe ghalat brand ka ghee de diya", "label": "complaint"}
+{"message": "How much is a dozen eggs?", "label": "price_question"}
+{"message": "Has my delivery left the shop yet?", "label": "delivery_status"}
+{"message": "1 dozen ande, 2 bread aur makhan chahiye", "label": "order"}
+{"message": "Biscuit expired the, wapas karein", "label": "complaint"}
+{"message": "Basmati chawal kitne ka kilo hai?", "label": "price_question"}
+{"message": "Shukriya, sab theek mila", "label": "other"}
+{"message": "Rider abhi tak nahi aya, kab tak aaye ga?", "label": "delivery_status"}
+{"message": "Surf excel ka bara pack ghar pe bhijwa dein", "label": "order"}
+{"message": "You charged me 200 rupees extra on the bill", "label": "complaint"}
+{"message": "Kya aap Sunday ko khulte hain?", "label": "other"}
+{"message": "Mujhe 3 kg aloo aur 2 kg pyaz de dein, cash on delivery", "label": "order"}
+{"message": "Sugar ka aaj ka bhao bata dein", "label": "price_question"}
+{"message": "Order number 45 ka kya status hai?", "label": "delivery_status"}
