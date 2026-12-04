@@ -1,3 +1,4 @@
-fastapi==0.165.0  # 0.165.1 has a telemetry bug that breaks every error response
+fastapi>=0.115
+opentelemetry-api<1.46  # 1.46 breaks FastAPI's built-in telemetry on every error response
 uvicorn[standard]>=0.30
 openai>=1.40
