@@ -1,2 +1,2 @@
-fastapi>=0.115
+fastapi==0.165.0  # 0.165.1 has a telemetry bug that breaks every error response
 uvicorn[standard]>=0.30
