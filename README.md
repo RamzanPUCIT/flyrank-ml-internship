@@ -145,3 +145,7 @@ build on — and the `skills/` folder here is the instruction library for your A
 ---
 
 *Track leads: Mirza Ašćerić (ML) · Hole (data engineering). Code under MIT (see `LICENSE`); data under `DATA_USE.md`.*
+
+## Backend AI Engineering track
+
+All Backend assignments (BE-01 to BE-09) are in [`backend/`](backend/README.md).
