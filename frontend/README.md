@@ -18,4 +18,18 @@ Capstone direction: **FE3, an internal tool for a real operator.**
 
 Next.js (App Router) · TypeScript · Tailwind CSS · Vitest + Testing Library
 
-Status: setup (FE-01). No app code yet.
+## Run locally
+
+Prerequisites: Node.js LTS (20+), npm, and a running
+[Kiryana Store Manager](https://github.com/RamzanPUCIT/kiryana-store-manager) backend.
+
+```bash
+cd frontend
+cp .env.example .env.local   # set NEXT_PUBLIC_API_URL=http://localhost:8000
+npm install
+npm run dev                  # http://localhost:3000
+```
+
+> The app is scaffolded in FE-04 (capstone skeleton). Until then these commands are the plan, not working code.
+
+Status: setup (FE-01). No app code yet. Assistant rules live in [AGENTS.md](AGENTS.md).
