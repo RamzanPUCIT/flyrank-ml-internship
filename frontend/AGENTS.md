@@ -38,6 +38,18 @@ The data comes from the Kiryana Store Manager FastAPI backend.
 - Small commits, one change each; never commit `.env` files or API keys
 - No AI tool names in commit messages, authors or trailers
 
+## Learned in the FE-03 drill
+
+- Keep form state as the strings the inputs hold; convert to numbers only after validation.
+  Never `parseInt(e.target.value)` in `onChange` (it turned `2.5` into `2` and empty into `NaN`).
+- Put validation rules in a pure function in `lib/` with a table test per example from the spec;
+  the component only displays the result.
+- Phone numbers: accept `03XX XXXXXXX`, `03XX-XXXXXXX`, `+923XXXXXXXXX` and store them as `+923XXXXXXXXX`.
+- No `alert()`/`confirm()`: show errors under the field and results in a `role="status"` region,
+  and move focus to the first invalid field.
+- `localStorage` can throw and does not exist on the server: read it after mount and wrap every call in `try/catch`.
+- Do not read refs during render (the `react-hooks/refs` lint rule fails the build check); focus by id in event handlers.
+
 ## Before you say a task is done
 
 1. `npm run lint` and `npm test` pass
