@@ -14,6 +14,7 @@ const NAV = [
   { href: "/udhaar", label: "Udhaar khata" },
   { href: "/reports", label: "Reports" },
   { href: "/settings", label: "Settings" },
+  { href: "/health", label: "Health" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

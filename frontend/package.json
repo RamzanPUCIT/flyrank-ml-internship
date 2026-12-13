@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prebuild": "node scripts/write-health.mjs",
+    "build:pages": "node scripts/write-health.mjs && STATIC_EXPORT=1 next build"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

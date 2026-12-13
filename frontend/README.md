@@ -1,5 +1,7 @@
 # Kiryana Store Dashboard (Frontend AI Engineering capstone)
 
+**Live preview:** https://ramzanpucit.github.io/flyrank-ml-internship/dashboard/ (GitHub Pages, rebuilt by CI on every push to `main`)
+
 A web dashboard for the people who run my family's grocery store, Shahbaz General & Grocery Store
 (شہباز کریانہ سٹور). It is the frontend for my Backend capstone,
 [Kiryana Store Manager](https://github.com/RamzanPUCIT/kiryana-store-manager) (FastAPI).
@@ -28,6 +30,8 @@ cd frontend
 cp .env.example .env.local   # set NEXT_PUBLIC_API_URL=http://localhost:8000
 npm install
 npm run dev                  # http://localhost:3000
+npm test                     # Vitest + Testing Library
+npm run build:pages          # static export to out/ for GitHub Pages
 ```
 
 > `.env.example` and the API client arrive with the capstone skeleton (FE-04).
