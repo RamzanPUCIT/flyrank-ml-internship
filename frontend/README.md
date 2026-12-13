@@ -32,4 +32,4 @@ npm run dev                  # http://localhost:3000
 
 > `.env.example` and the API client arrive with the capstone skeleton (FE-04).
 
-Status: Next.js app scaffolded (routes are placeholders). Assistant rules live in [AGENTS.md](AGENTS.md).
+Status: Next.js app scaffolded (routes are placeholders). Settings form works (FE-03), component playground at `/playground` (FE-05). Assistant rules live in [AGENTS.md](AGENTS.md).
