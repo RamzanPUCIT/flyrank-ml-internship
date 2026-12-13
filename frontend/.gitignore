@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+
+# testing
+coverage/
+playwright-report/
+test-results/
+
+# env files (secrets never go in git)
+.env
+.env.*
+!.env.example
+
+# logs and OS junk
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# deploy tooling
+.vercel
