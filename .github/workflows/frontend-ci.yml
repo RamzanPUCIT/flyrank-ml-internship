@@ -1,0 +1,45 @@
+name: frontend-ci
+
+on:
+  push:
+    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+  pull_request:
+    paths: ["frontend/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - name: Static export for GitHub Pages
+        run: npm run build:pages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-preview-${{ github.sha }}
+          path: frontend/out
+      - name: Publish to docs/dashboard (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        working-directory: .
+        run: |
+          rm -rf docs/dashboard && cp -r frontend/out docs/dashboard
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/dashboard
+          git diff --cached --quiet || git commit -m "chore(frontend): publish dashboard to GitHub Pages [skip ci]"
+          git push
