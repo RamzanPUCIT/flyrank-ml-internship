@@ -1,0 +1,45 @@
+# Rules for AI coding assistants (frontend/)
+
+Read this before changing anything in `frontend/`. It applies to any assistant
+(Claude Code, Cursor, Codex, Gemini CLI, Copilot).
+
+## What this is
+
+Kiryana Store Dashboard: an internal tool for the staff of one small grocery store.
+Users are not technical, often on a phone, and some read Urdu more easily than English.
+The data comes from the Kiryana Store Manager FastAPI backend.
+
+## Stack
+
+- Next.js App Router, TypeScript (`strict: true`), Tailwind CSS
+- Server Components by default; add `"use client"` only where a component needs state or events
+- Tests: Vitest + React Testing Library (unit), Playwright (later, end to end)
+- Node LTS, npm (no yarn/pnpm lockfiles)
+
+## Conventions
+
+- Folder layout: `app/` routes, `components/` shared UI, `lib/` API client and helpers, `tests/`
+- Component files in PascalCase (`StockTable.tsx`), helpers in camelCase (`formatRupees.ts`)
+- Money is stored and passed as integer paisa; format only at the edge with `formatRupees()`
+- Every text the user reads lives in one place per screen so it can be translated to Urdu later
+- Urdu text: `lang="ur" dir="rtl"` on the element, Noto Nastaliq Urdu font
+- No component libraries for core widgets until FE-05 is done; build modal/tabs by hand first
+
+## Accessibility rules (not optional)
+
+- Every interactive element works with the keyboard; visible focus ring on everything
+- Use real `<button>`, `<a>`, `<label>`; no clickable `<div>`
+- Form errors are linked to their input with `aria-describedby`
+- Check every screen at 375px and 1280px wide
+
+## Git
+
+- Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:` with scope `frontend`
+- Small commits, one change each; never commit `.env` files or API keys
+- No AI tool names in commit messages, authors or trailers
+
+## Before you say a task is done
+
+1. `npm run lint` and `npm test` pass
+2. You opened the page and checked it, not just compiled it
+3. You list what you did not verify
