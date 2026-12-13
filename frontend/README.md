@@ -30,6 +30,6 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-> The app is scaffolded in FE-04 (capstone skeleton). Until then these commands are the plan, not working code.
+> `.env.example` and the API client arrive with the capstone skeleton (FE-04).
 
-Status: setup (FE-01). No app code yet. Assistant rules live in [AGENTS.md](AGENTS.md).
+Status: Next.js app scaffolded (routes are placeholders). Assistant rules live in [AGENTS.md](AGENTS.md).
