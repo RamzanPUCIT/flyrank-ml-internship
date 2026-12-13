@@ -1,0 +1,4 @@
+# GitHub Pages (Jekyll) settings for docs/.
+# Keep the Next.js static export assets in docs/dashboard/_next (Jekyll skips "_" folders by default).
+include:
+  - _next
