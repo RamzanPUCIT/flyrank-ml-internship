@@ -1,11 +1,13 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import SettingsForm from "@/components/SettingsForm";
 
-export default function Page() {
+export default function SettingsPage() {
   return (
-    <PagePlaceholder
-      title="Settings"
-      summary="Store name, contact number and low-stock threshold."
-      comingIn="FE-03 (workflow drill)"
-    />
+    <section aria-labelledby="settings-title" className="space-y-4">
+      <h1 id="settings-title" className="text-2xl font-semibold">
+        Settings
+      </h1>
+      <p className="text-muted">Used on receipts and for low-stock alerts.</p>
+      <SettingsForm />
+    </section>
   );
 }
