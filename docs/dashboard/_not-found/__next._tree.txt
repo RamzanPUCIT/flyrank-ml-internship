@@ -1,4 +1,4 @@
-:HL["/flyrank-ml-internship/dashboard/_next/static/chunks/3z97k5-ow0xaf.css","style"]
+:HL["/flyrank-ml-internship/dashboard/_next/static/chunks/0kjelhbr6l8gr.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"ND_UifpfSF1MdFPV4AU04","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"XPsLeo_kK2ecRJpAa60EN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
