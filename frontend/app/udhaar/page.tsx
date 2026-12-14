@@ -1,11 +1,11 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import UdhaarView from "@/components/UdhaarView";
+import { PageTitle } from "@/components/Ui";
 
 export default function Page() {
   return (
-    <PagePlaceholder
-      title="Udhaar khata"
-      summary="Customer credit balances and payments."
-      comingIn="the capstone build"
-    />
+    <section aria-labelledby="page-title">
+      <PageTitle title="Udhaar khata">Who owes the store, and payments received.</PageTitle>
+      <UdhaarView />
+    </section>
   );
 }

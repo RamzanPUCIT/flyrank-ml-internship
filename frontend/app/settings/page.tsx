@@ -1,4 +1,5 @@
 import SettingsForm from "@/components/SettingsForm";
+import AiKeyForm from "@/components/AiKeyForm";
 
 export default function SettingsPage() {
   return (
@@ -8,6 +9,7 @@ export default function SettingsPage() {
       </h1>
       <p className="text-muted">Used on receipts and for low-stock alerts.</p>
       <SettingsForm />
+      <AiKeyForm />
     </section>
   );
 }

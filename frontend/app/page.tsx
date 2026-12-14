@@ -1,11 +1,11 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import TodayView from "@/components/TodayView";
+import { PageTitle } from "@/components/Ui";
 
 export default function Page() {
   return (
-    <PagePlaceholder
-      title="Today"
-      summary="Sales so far, low-stock alerts and udhaar owed, on one screen."
-      comingIn="FE-04 (capstone skeleton)"
-    />
+    <section aria-labelledby="page-title">
+      <PageTitle title="Today">Sales, low stock and udhaar at a glance.</PageTitle>
+      <TodayView />
+    </section>
   );
 }

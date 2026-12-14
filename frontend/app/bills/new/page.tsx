@@ -1,11 +1,11 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import NewBillView from "@/components/NewBillView";
+import { PageTitle } from "@/components/Ui";
 
 export default function Page() {
   return (
-    <PagePlaceholder
-      title="New bill"
-      summary="Paste a WhatsApp-style order in Urdu, Roman Urdu or English and check the draft bill."
-      comingIn="FE-06 / FE-07"
-    />
+    <section aria-labelledby="page-title">
+      <PageTitle title="New bill">Paste the customer&apos;s WhatsApp order. The dashboard drafts the bill; you check it and save.</PageTitle>
+      <NewBillView />
+    </section>
   );
 }

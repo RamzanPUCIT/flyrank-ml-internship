@@ -1,11 +1,11 @@
-import PagePlaceholder from "@/components/PagePlaceholder";
+import ReportsView from "@/components/ReportsView";
+import { PageTitle } from "@/components/Ui";
 
 export default function Page() {
   return (
-    <PagePlaceholder
-      title="Reports"
-      summary="Download Urdu + English PDF reports."
-      comingIn="the capstone build"
-    />
+    <section aria-labelledby="page-title">
+      <PageTitle title="Reports">Every bill, newest first. Download as CSV (opens in Excel) or print.</PageTitle>
+      <ReportsView />
+    </section>
   );
 }
